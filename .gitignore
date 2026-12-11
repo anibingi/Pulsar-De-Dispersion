@@ -19,3 +19,6 @@ Thumbs.db
 
 # Stray nested clone
 /Pulsar De-Dispersion/
+
+# Emscripten SDK (local install)
+/emsdk/
