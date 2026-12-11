@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulsar De-Dispersion Visualizer</title>
+  <meta name="description" content="Interactive WebAssembly de-dispersion of a real GBT L-band pulsar observation.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="title-block">
+      <h1>Pulsar De-Dispersion <span class="accent">Visualizer</span></h1>
+      <p class="subtitle" id="obs-info">Loading observation&hellip;</p>
+    </div>
+    <div class="badges">
+      <span class="badge" id="backend-badge" title="Compute backend">backend: &mdash;</span>
+      <span class="badge mono" id="fps-badge" title="Render rate">&mdash; FPS</span>
+    </div>
+  </header>
+
+  <section class="controls card" aria-label="Controls">
+    <div class="dm-row">
+      <label for="dm-slider" class="dm-label">Dispersion measure</label>
+      <input type="range" id="dm-slider" min="0" max="100" step="0.01" value="0" disabled>
+      <div class="dm-readout">
+        <input type="number" id="dm-input" min="0" step="0.01" value="0" disabled aria-label="DM value">
+        <span class="unit">pc&nbsp;cm<sup>&minus;3</sup></span>
+      </div>
+    </div>
+    <div class="button-row">
+      <button id="lock-btn" class="btn primary" disabled title="Glide to the peak of the DM curve (L)">
+        &#9678; Auto-lock DM
+      </button>
+      <button id="zero-btn" class="btn" disabled title="Glide back to DM 0 (0)">Reset to DM 0</button>
+      <label class="switch" title="Subtract the across-channel mean at each time sample (Z)">
+        <input type="checkbox" id="zdm-toggle" checked disabled>
+        <span class="slider-knob"></span>
+        <span class="switch-label">Zero-DM RFI filter</span>
+      </label>
+      <div class="segmented" role="group" aria-label="Waterfall view">
+        <button id="view-fold" class="seg active" disabled>Folded</button>
+        <button id="view-time" class="seg" disabled>Time</button>
+      </div>
+      <label class="select-wrap" id="window-wrap" title="Time-view window length">
+        Window
+        <select id="window-select" disabled>
+          <option value="4">4 periods</option>
+          <option value="16" selected>16 periods</option>
+          <option value="64">64 periods</option>
+          <option value="0">whole slice</option>
+        </select>
+      </label>
+      <label class="select-wrap" title="Phase bins for folding">
+        Bins
+        <select id="bins-select" disabled>
+          <option value="16">16</option>
+          <option value="32">32</option>
+          <option value="64">64</option>
+          <option value="128">128</option>
+        </select>
+      </label>
+    </div>
+    <dl class="stats">
+      <div><dt>Folded S/N</dt><dd id="stat-snr" class="mono big">&mdash;</dd></div>
+      <div><dt>Browser peak DM</dt><dd id="stat-peak" class="mono">&mdash;</dd></div>
+      <div><dt>Python reference DM</dt><dd id="stat-pydm" class="mono">&mdash;</dd></div>
+      <div><dt>Period</dt><dd id="stat-period" class="mono">&mdash;</dd></div>
+      <div><dt>Sweep at this DM</dt><dd id="stat-sweep" class="mono">&mdash;</dd></div>
+      <div><dt>Kernel time</dt><dd id="stat-kernel" class="mono">&mdash;</dd></div>
+    </dl>
+  </section>
+
+  <main class="panels">
+    <section class="card panel waterfall-panel">
+      <div class="panel-head">
+        <h2 id="wf-title">Dynamic spectrum: folded</h2>
+        <span class="hint" id="wf-hint">frequency vs pulse phase (2 rotations); the sweep straightens at the true DM</span>
+      </div>
+      <div class="canvas-wrap"><canvas id="wf-canvas"></canvas></div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Folded pulse profile</h2>
+        <span class="hint">2 rotations, channel-summed</span>
+      </div>
+      <div class="canvas-wrap"><canvas id="prof-canvas"></canvas></div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>DM search curve</h2>
+        <span class="hint">folded S/N vs trial DM; click to jump</span>
+      </div>
+      <div class="canvas-wrap"><canvas id="dm-canvas"></canvas></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>
+      Real Green Bank Telescope L-band filterbank data, cleaned and exported by
+      <code>src/python/pipeline.py</code>. Each frame re-de-disperses every channel,
+      <code>t &rarr; t &minus; k<sub>DM</sub>&middot;DM&middot;(f<sup>&minus;2</sup> &minus; f<sub>ref</sub><sup>&minus;2</sup>)</code>,
+      folds at the pulsar period and scores the profile with a boxcar S/N.
+      Keys: <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> step DM (<kbd>Shift</kbd> &times;10),
+      <kbd>L</kbd> lock, <kbd>Z</kbd> zero-DM, <kbd>V</kbd> view.
+    </p>
+  </footer>
+
+  <div id="overlay" class="overlay" role="status" aria-live="polite">
+    <div class="overlay-box">
+      <div class="spinner" id="spinner"></div>
+      <p id="overlay-msg">Loading data slice&hellip;</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

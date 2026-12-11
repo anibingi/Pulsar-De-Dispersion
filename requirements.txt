@@ -1,0 +1,8 @@
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+numba>=0.60
+
+# Optional: independent filterbank reader used by `inspect_fil.py --your` to cross-check
+# our own SIGPROC parser. Not required by the pipeline; install separately with:
+#   pip install your

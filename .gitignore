@@ -1,0 +1,21 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Raw telescope binaries (large; re-download with fetch_data.py)
+data/raw/*.fil
+
+# Emscripten intermediates
+*.o
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Stray nested clone
+/Pulsar De-Dispersion/
